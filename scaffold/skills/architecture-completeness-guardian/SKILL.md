@@ -253,6 +253,47 @@ Execution detail → [`references/scene-new-setting.md`](references/scene-new-se
 
 ---
 
+## Don't let this gate depend on the model remembering it
+
+A prose rule that says "always trigger the L0 gate" is not a gate — it is a hope. Measure before you
+trust it, then back it with something mechanical.
+
+**What one adopting project measured (2026-07-26)** with a holdout eval of *ordinary* feature requests
+phrased with zero governance vocabulary ("I want a daily-summary page for the shop staff"): the gate
+fired 3/4 for a Sonnet-class model and 1/4 for a Haiku-class one — and the misses clustered on the
+most *everyday* declarations, the ones that matter most since routine work is the common case. The
+skill description was fine; **the problem was that nothing but the model's own judgment stood between
+the declaration and the work.**
+
+**The fix that worked**: a `UserPromptSubmit` hook that pattern-matches architecture-change
+declarations and injects a reminder, so the gate fires without the model electing to fire it.
+Two disciplines keep it from becoming decorative:
+
+1. **Prove it starts red.** Run the new matcher against declarations the *old* setup missed and show
+   it catches them (there: 7/7 missed before, 7/7 caught after). A checker never observed going red
+   is not a defense.
+2. **Pin the vocabulary with a selftest** that includes the sentences the eval actually failed on, so
+   a later "tidy-up" cannot silently narrow the net.
+
+> Placement caveat: a hook only sees what is mechanically visible. This one catches *the user
+> declaring* an architecture change, not *the model itself* deciding mid-answer to go build something.
+> Mechanising at the wrong point yields a green light that observes nothing — know which subset your
+> hook covers, and say so.
+
+---
+
+## Keep a vaccine log (real missed-trigger cases)
+
+Every time this gate is missed in real use, append the case to the *deployed* copy:
+`date` / the declaration verbatim / the wrong reading / the fix (commit or mechanism).
+
+Worth the lines: a concrete sentence that actually slipped through is something a future model can
+pattern-match against, where a rule only generalises into "I'll be careful" — and it is the reason the
+surrounding wording is what it is, for whoever later "tidies" a section they never saw fail. This is
+the one part of the template that *should* diverge per project.
+
+---
+
 ## Handoff + meta-rule
 
 **Three steps after trigger**: ① classify S1–S5 or R0 → ② read the matching `references/scene-{scenario}.md` → ③ emit the 4-part report (classification / dispatch / 5-layer gaps / placement). R0 follows the reverse-cleanup section.
